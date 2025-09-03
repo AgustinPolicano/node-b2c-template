@@ -1,0 +1,136 @@
+# Template B2C Node.js + TypeScript
+
+## Descripción
+Template B2C (Business-to-Consumer) para productos freemium con:
+- Sistema de autenticación (JWT + Google OAuth)
+- Integración con Stripe (3 planes de suscripción + pagos únicos de créditos)
+- Base de datos con Drizzle ORM
+- API REST
+- Integración con Railway
+
+## Arquitectura
+- **Backend**: Node.js + Express + TypeScript
+- **Base de datos**: PostgreSQL (Railway) + Drizzle ORM
+- **Autenticación**: Passport.js + JWT + Google OAuth
+- **Pagos**: Stripe (suscripciones recurrentes + pagos únicos)
+- **Arquitectura**: Monolítica
+
+## Funcionalidades principales
+
+### Autenticación
+- Registro/login con email y contraseña
+- Verificación de email
+- Google OAuth
+- JWT para sesiones
+- Reset de contraseña
+
+### Sistema de pagos
+- 3 planes de suscripción mensual (Basic, Pro, Premium)
+- Compra de créditos (pagos únicos)
+- Webhooks de Stripe
+- Gestión de suscripciones (upgrade/downgrade/cancel)
+
+### Base de datos
+- Usuarios con roles y estados
+- Suscripciones y historial de pagos
+- Sistema de créditos
+- Logs de transacciones
+
+## Estructura del proyecto
+```
+src/
+├── config/          # Configuraciones (DB, Stripe, OAuth)
+├── db/              # Esquemas y migraciones Drizzle
+├── middleware/      # Middlewares (auth, validation, etc.)
+├── routes/          # Endpoints REST API
+├── services/        # Lógica de negocio
+├── utils/           # Utilidades y helpers
+├── types/           # Tipos TypeScript
+└── app.ts           # Punto de entrada
+```
+
+## Variables de entorno requeridas
+```env
+# Base de datos
+DATABASE_URL=postgresql://user:password@railway.app:5432/dbname
+
+# JWT
+JWT_SECRET=your-jwt-secret
+JWT_EXPIRES_IN=7d
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+
+# Stripe
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+# Email (para verificación)
+EMAIL_SERVICE=gmail
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASS=your-app-password
+
+# App
+NODE_ENV=development
+PORT=3000
+BASE_URL=http://localhost:3000
+```
+
+## Planes de suscripción Stripe
+1. **Basic Plan**: $9/mes - 1000 créditos incluidos
+2. **Pro Plan**: $29/mes - 5000 créditos incluidos  
+3. **Premium Plan**: $99/mes - 20000 créditos incluidos
+
+## Endpoints principales
+
+### Autenticación
+- `POST /auth/register` - Registro con email
+- `POST /auth/login` - Login
+- `POST /auth/verify-email` - Verificar email
+- `GET /auth/google` - Iniciar OAuth con Google
+- `GET /auth/google/callback` - Callback OAuth
+- `POST /auth/forgot-password` - Recuperar contraseña
+- `POST /auth/reset-password` - Resetear contraseña
+
+### Usuario
+- `GET /user/profile` - Obtener perfil
+- `PUT /user/profile` - Actualizar perfil
+- `GET /user/subscription` - Estado de suscripción
+- `GET /user/credits` - Balance de créditos
+
+### Pagos
+- `POST /payments/create-subscription` - Crear suscripción
+- `POST /payments/create-checkout` - Sesión de checkout Stripe
+- `POST /payments/buy-credits` - Comprar créditos
+- `POST /payments/cancel-subscription` - Cancelar suscripción
+- `POST /stripe/webhook` - Webhooks de Stripe
+
+## Comandos útiles
+
+### Desarrollo
+```bash
+npm run dev          # Iniciar en modo desarrollo
+npm run build        # Compilar TypeScript
+npm start            # Iniciar en producción
+npm run lint         # Linter
+npm run test         # Tests
+```
+
+### Base de datos
+```bash
+npm run db:generate  # Generar migraciones
+npm run db:migrate   # Ejecutar migraciones
+npm run db:studio    # Abrir Drizzle Studio
+npm run db:seed      # Poblar base de datos inicial
+```
+
+## Notas de implementación
+- Usar bcrypt para hash de contraseñas
+- Implementar rate limiting
+- Validación con Zod
+- Logs con Winston
+- CORS configurado
+- Helmet para seguridad
+- Manejo global de errores
